@@ -21,3 +21,4 @@
 17-snap-desktop-name          SNAP_INSTANCE_NAME}_deezer-desktop
 18-offline-downloads         "/#/library/downloads"
 19-reload-page                getReloadPageOptions
+20-persist-window-state   process.env.XDG_CONFIG_HOME
