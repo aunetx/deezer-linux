@@ -1,0 +1,60 @@
+From e370a4a2e01e9c4520d57cc182e5480d605965a6 Mon Sep 17 00:00:00 2001
+From: josselinonduty <contact@josselinonduty.fr>
+Date: Mon, 30 Nov 2026 22:49:21 +0100
+Subject: [PATCH] feat: add a reload shortcut
+
+Reload the page from View > Reload or Ctrl+R, as in a browser, to refresh
+content such as the home page recommendations without restarting the app.
+---
+ build/main.js | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/build/main.js b/build/main.js
+index efd9d79..35978e6 100644
+--- a/build/main.js
++++ b/build/main.js
+@@ -922,6 +922,7 @@
+         (MenuItemType.Preferences = "preferences"),
+         (MenuItemType.Quit = "quit"),
+         (MenuItemType.Reload = "reload"),
++        (MenuItemType.ReloadPage = "reload-page"),
+         (MenuItemType.ResetZoom = "reset-zoom"),
+         (MenuItemType.SelectAll = "select-all"),
+         (MenuItemType.Separator = "separator"),
+@@ -1079,6 +1080,8 @@
+         new external_electron_namespaceObject.MenuItem({
+           label: i18n_t("menu_view_label"),
+           submenu: [
++            this.menu.getItemOptions(MenuItemType.ReloadPage),
++            this.menu.getItemOptions(MenuItemType.Separator),
+             ...devtoolsOptions,
+             this.menu.getItemOptions(MenuItemType.ZoomIn),
+             this.menu.getItemOptions(MenuItemType.ZoomOut),
+@@ -1899,6 +1902,8 @@
+           return this.getQuitOptions();
+         case MenuItemType.Reload:
+           return this.getReloadOptions();
++        case MenuItemType.ReloadPage:
++          return this.getReloadPageOptions();
+         case MenuItemType.ResetZoom:
+           return this.getResetZoomOptions();
+         case MenuItemType.SelectAll:
+@@ -2156,6 +2161,15 @@
+         },
+       };
+     }
++    getReloadPageOptions() {
++      return {
++        label: "Reload",
++        accelerator: "CmdOrCtrl+R",
++        click: () => {
++          this.app.getWebContents().reload();
++        },
++      };
++    }
+     getResetZoomOptions() {
+       return { label: i18n_t("menu_actual-size_label"), role: "resetZoom" };
+     }
+-- 
+2.53.0
+

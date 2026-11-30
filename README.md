@@ -109,6 +109,10 @@ You can tweak how the app behaves with the [launch options](#usage) below (start
 
 _\*_ This feature does not work on Flatpak because of strict sandboxing.
 
+| Shortcut                     | Description                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Ctrl</kbd>+<kbd>R</kbd> | Reload the page, for example to refresh the home page recommendations (also in **View > Reload**, see [patch](./patches/19-reload-page.patch)) |
+
 ## Custom themes
 
 You can restyle the whole app with your own CSS file, for both light and dark modes. The file is read and injected **at runtime** (not at build time), and it is **re-applied automatically every time you save it** — keep the app open, edit your CSS, and watch the changes apply live.
