@@ -1,0 +1,85 @@
+From 5d81ef3be601f7b4f23797cebdf407df1d3c767a Mon Sep 17 00:00:00 2001
+From: josselinonduty <contact@josselinonduty.fr>
+Date: Mon, 30 Nov 2026 22:49:21 +0100
+Subject: [PATCH] feat: add a reload shortcut
+
+Reload the page from View > Reload, Ctrl+R or F5, as in a browser, to refresh
+content such as the home page recommendations without restarting the app.
+---
+ build/main.js | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/build/main.js b/build/main.js
+index efd9d79..d7c1f07 100644
+--- a/build/main.js
++++ b/build/main.js
+@@ -922,6 +922,7 @@
+         (MenuItemType.Preferences = "preferences"),
+         (MenuItemType.Quit = "quit"),
+         (MenuItemType.Reload = "reload"),
++        (MenuItemType.ReloadPage = "reload-page"),
+         (MenuItemType.ResetZoom = "reset-zoom"),
+         (MenuItemType.SelectAll = "select-all"),
+         (MenuItemType.Separator = "separator"),
+@@ -1079,6 +1080,8 @@
+         new external_electron_namespaceObject.MenuItem({
+           label: i18n_t("menu_view_label"),
+           submenu: [
++            this.menu.getItemOptions(MenuItemType.ReloadPage),
++            this.menu.getItemOptions(MenuItemType.Separator),
+             ...devtoolsOptions,
+             this.menu.getItemOptions(MenuItemType.ZoomIn),
+             this.menu.getItemOptions(MenuItemType.ZoomOut),
+@@ -1899,6 +1902,8 @@
+           return this.getQuitOptions();
+         case MenuItemType.Reload:
+           return this.getReloadOptions();
++        case MenuItemType.ReloadPage:
++          return this.getReloadPageOptions();
+         case MenuItemType.ResetZoom:
+           return this.getResetZoomOptions();
+         case MenuItemType.SelectAll:
+@@ -2156,6 +2161,15 @@
+         },
+       };
+     }
++    getReloadPageOptions() {
++      return {
++        label: "Reload",
++        accelerator: "CmdOrCtrl+R",
++        click: () => {
++          this.app.getWebContents().reload();
++        },
++      };
++    }
+     getResetZoomOptions() {
+       return { label: i18n_t("menu_actual-size_label"), role: "resetZoom" };
+     }
+@@ -3965,6 +3979,24 @@
+           }),
+         isPlatform(PLATFORM.WINDOWS) && this.loadMenu(),
+         this.appService.loadPage(this.deepLink.getPathFromArgv(process.argv)));
++      // F5 reloads the page too, as in a browser, without a second menu entry
++      // next to "View > Reload" (Ctrl+R).
++      this.appService
++        .getWebContents()
++        .on("before-input-event", (event, input) => {
++          if (
++            input.type !== "keyDown" ||
++            input.key !== "F5" ||
++            input.isAutoRepeat ||
++            input.control ||
++            input.alt ||
++            input.meta ||
++            input.shift
++          )
++            return;
++          event.preventDefault();
++          this.appService.getWebContents().reload();
++        });
+       if (
+         process.argv.includes("--disable-animations") ||
+         process.env.DZ_DISABLE_ANIMATIONS === "yes"
+-- 
+2.53.0
+
