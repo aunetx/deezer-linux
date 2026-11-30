@@ -27,7 +27,7 @@ jobs:
           fi
 
       - name: checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-tags: true
 
@@ -77,8 +77,8 @@ jobs:
       RELEASE_TAG: ${{ needs.version.outputs.tag }}
     steps:
       - name: checkout repo
-        uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: prepare runner
@@ -165,7 +165,7 @@ jobs:
           fi
 
       - name: create release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           fail_on_unmatched_files: true
