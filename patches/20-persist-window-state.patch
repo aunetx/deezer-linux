@@ -15,19 +15,19 @@ The window state was never restored on Linux, for two reasons:
 diff --git a/build/main.js b/build/main.js
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3715,6 +3715,9 @@
+@@ -3775,6 +3775,9 @@
          this.window.on("moved", () => {
            this.windowState.save();
          });
 +      this.window.on("close", () => {
 +        this.windowState.save();
 +      });
-       this.window.on("resized", () => {
-         this.isFrameless && this._adjustViewToContentSize(),
-           this.windowState.save();
-@@ -4054,8 +4057,12 @@
+       (this.window.on("resized", () => {
+         (this.isFrameless && this._adjustViewToContentSize(),
+           this.windowState.save());
+@@ -4159,8 +4162,12 @@
    })();
-   external_electron_settings_default().configure({
+   (external_electron_settings_default().configure({
      dir: external_path_default().join(
 -      external_electron_namespaceObject.app.getPath("home"),
 -      ".config/deezer-desktop"
