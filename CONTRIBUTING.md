@@ -99,6 +99,22 @@ To manually apply a patch, run:
 apply -p1 -dapp < patches/{name}.patch
 ```
 
+### Regenerating Patches
+
+When patches apply with offsets or fuzz (for example after a Deezer update), rebuild them so they apply exactly:
+
+```sh
+make patch-regen
+```
+
+After a Prettier upgrade, give the Prettier version the patches were made with:
+
+```sh
+make patch-regen FROM_PRETTIER=3.5.3
+```
+
+Each patch keeps its author, date and message. If a patch no longer applies at all, fix it by hand and run the command again.
+
 > [!NOTE]
 > Deezer does not provide all the information needed to implement some features.
 >

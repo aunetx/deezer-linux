@@ -13,10 +13,12 @@ PACKAGE_MANAGER_SUBDIR_ARG ?= --prefix
 PACKAGE_MANAGER_INSTALL_CMD ?= install
 PACKAGE_MANAGER_ADD_CMD ?= install
 
+.PHONY: source patch-regen
+
 install_build_deps:
 	@$(PACKAGE_MANAGER) $(PACKAGE_MANAGER_INSTALL_CMD)
 
-prepare: clean install_build_deps
+source:
 	@mkdir -p $(SOURCE_DIR)
 
 	@echo "Download installer"
@@ -31,6 +33,7 @@ prepare: clean install_build_deps
 	@echo "Extract app from app archive"
 	@cd $(SOURCE_DIR) && 7z x -y -bsp0 -bso0 app-32.7z
 
+prepare: clean install_build_deps source
 	@echo "Extract app sources from the app"
 	@npm run asar extract "$(SOURCE_DIR)/resources/app.asar" "$(APP_DIR)"
 
@@ -138,6 +141,10 @@ patch-gen:
 	@cd $(APP_DIR) && git add .
 	@cd $(APP_DIR) && git commit
 	@cd $(APP_DIR) && git format-patch -1 HEAD --stdout > ../patches/$(shell date +%y%m%d-%s).patch
+
+patch-regen: install_build_deps
+	@test -f $(SOURCE_DIR)/resources/app.asar || $(MAKE) --no-print-directory source
+	@./scripts/regen-patches.sh $(if $(FROM_PRETTIER),--from-prettier $(FROM_PRETTIER))
 
 #! UTILS
 
