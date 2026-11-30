@@ -1,4 +1,4 @@
-From dd5a12c06f5c85892d7560ea169d22c7b9635d29 Mon Sep 17 00:00:00 2001
+From 627d6a4359dd30fc88daff7af37ebe2c9896a0bd Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Fri, 28 Nov 2025 17:27:14 +0100
 Subject: [PATCH] fix: disable autoupdater for linux
@@ -8,10 +8,10 @@ Subject: [PATCH] fix: disable autoupdater for linux
  1 file changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index 411964e..307fc24 100644
+index 1a95da9..b179fd2 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -2586,8 +2586,8 @@
+@@ -2594,8 +2594,8 @@
      }
      init() {
        this.arch &&
@@ -22,6 +22,3 @@ index 411964e..307fc24 100644
            "yes" === process.env.DZ_DISABLE_UPDATE ||
            ((external_electron_updater_namespaceObject.autoUpdater.autoDownload =
              !0),
--- 
-2.48.1
-

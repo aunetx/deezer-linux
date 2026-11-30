@@ -1,17 +1,17 @@
-From 0dd32c7a033c4381da126865ca88723549546009 Mon Sep 17 00:00:00 2001
+From 4925fd69f53c0abe51b3fab73db598bea6787351 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 15:42:45 +0100
 Subject: [PATCH] feat: make thumbar actions actually work
 
 ---
- build/main.js | 24 +++++++++++++++++++-----
- 1 file changed, 19 insertions(+), 5 deletions(-)
+ build/main.js | 27 ++++++++++++++++++++++-----
+ 1 file changed, 22 insertions(+), 5 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index 648d55d..124baf2 100644
+index f3453ab..9dca312 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -887,6 +887,7 @@
+@@ -890,6 +890,7 @@
          (MenuItemType.Open = "open"),
          (MenuItemType.Paste = "paste"),
          (MenuItemType.PlayerPlay = "player-play"),
@@ -19,7 +19,7 @@ index 648d55d..124baf2 100644
          (MenuItemType.PlayerNext = "player-next"),
          (MenuItemType.PlayerPrev = "player-prev"),
          (MenuItemType.PlayerShuffle = "player-shuffle"),
-@@ -1849,6 +1850,8 @@
+@@ -1856,6 +1857,8 @@
            return this.getPasteOptions();
          case MenuItemType.PlayerPlay:
            return this.getPlayerPlayOptions();
@@ -28,7 +28,7 @@ index 648d55d..124baf2 100644
          case MenuItemType.PlayerNext:
            return this.getPlayerNextOptions();
          case MenuItemType.PlayerPrev:
-@@ -1990,15 +1993,26 @@
+@@ -1997,15 +2000,26 @@
          }),
        };
      }
@@ -57,7 +57,7 @@ index 648d55d..124baf2 100644
        };
      }
      getPlayerPrevOptions() {
-@@ -2007,9 +2021,9 @@
+@@ -2014,9 +2028,9 @@
          label: i18n_t("menu_previous_label"),
          enabled: this.user.isLoggedIn() && canPrev,
          accelerator: "Shift+Left",
@@ -69,15 +69,15 @@ index 648d55d..124baf2 100644
        };
      }
      getPlayerShuffleOptions() {
-@@ -2656,7 +2670,7 @@
+@@ -2663,7 +2677,10 @@
              this.menu.getItem(MenuItemType.Open),
              this.menu.getItem(MenuItemType.Separator),
              Object.assign(
 -              Object.assign({}, this.menu.getItem(MenuItemType.PlayerPlay)),
-+              Object.assign({}, this.menu.getItem(MenuItemType.PlayerPlayThumbar)),
++              Object.assign(
++                {},
++                this.menu.getItem(MenuItemType.PlayerPlayThumbar)
++              ),
                isPlatform(PLATFORM.LINUX) && { accelerator: void 0 }
              ),
              Object.assign(
--- 
-2.53.0
-

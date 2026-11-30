@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@electron/asar": "3.4.1",
-    "prettier": "3.5.3"
+    "@electron/asar": "4.3.4",
+    "prettier": "3.10.1"
   },
   "scripts": {
     "asar": "asar",

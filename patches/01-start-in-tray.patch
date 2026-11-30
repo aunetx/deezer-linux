@@ -1,4 +1,4 @@
-From 51d8e05b43f000663380a321ae56f454b0e5f56f Mon Sep 17 00:00:00 2001
+From 91f9ecb5c8b7bba72e4f8e62b3eaea87d6c0a23c Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Fri, 28 Nov 2025 15:51:11 +0100
 Subject: [PATCH] fix: reduce to systray on close
@@ -8,35 +8,30 @@ This stops the excessive logging, since parts of the app will not run in develop
 mode anymore. It also stops the app from logging the urls for the mp3 files, which is
 against the Deezer TOS.
 ---
- build/main.js | 15 +++++++++++----
- 1 file changed, 11 insertions(+), 4 deletions(-)
+ build/main.js | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index e67bb53..d68e0c9 100644
+index 081edfa..57e137e 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3464,10 +3464,17 @@
+@@ -3481,10 +3481,15 @@
                finalMinSize[1]
-             );
+             ));
          }
--        isDev(external_electron_namespaceObject.app)
+-        (isDev(external_electron_namespaceObject.app)
 -          ? this.window.showInactive()
 -          : this.window.show(),
--          this.thumbar.init();
-+        if (
-+          !(
-+            process.argv.some((arg) => arg === "--start-in-tray") ||
-+            process.env.DZ_START_IN_TRAY === "yes"
-+          )
-+        )
-+          isDev(external_electron_namespaceObject.app)
+-          this.thumbar.init());
++        if (!(
++          process.argv.some((arg) => arg === "--start-in-tray") ||
++          process.env.DZ_START_IN_TRAY === "yes"
++        ))
++          (isDev(external_electron_namespaceObject.app)
 +            ? this.window.showInactive()
 +            : this.window.show(),
-+            this.thumbar.init();
++            this.thumbar.init());
 +        else this.window.hide();
        }),
-         this.appService.enableDevMode();
+         this.appService.enableDevMode());
      }
--- 
-2.53.0
-

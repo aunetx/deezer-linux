@@ -1,4 +1,4 @@
-From 3ffa3ccab93f31914779e6e3c24d47e630cd2484 Mon Sep 17 00:00:00 2001
+From 75ac755434ba88630e5afc52848f64fb7280a57a Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Fri, 28 Nov 2025 17:57:21 +0100
 Subject: [PATCH] fix: ensure os release is valid; add cli argument to use
@@ -19,7 +19,7 @@ is known to work.
  1 file changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/build/main.js b/build/main.js
-index 307fc24..75182f1 100644
+index b179fd2..2844d98 100644
 --- a/build/main.js
 +++ b/build/main.js
 @@ -5,7 +5,20 @@
@@ -44,5 +44,3 @@ index 307fc24..75182f1 100644
      },
    };
    const __webpack_module_cache__ = {};
---
-2.48.1

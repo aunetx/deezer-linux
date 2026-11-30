@@ -1,4 +1,4 @@
-From 96889273bf295cf518e511c05dc73a1c081bd6d5 Mon Sep 17 00:00:00 2001
+From c8743c10c22c7056b540b684276fe5203fcd2cbf Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Sun, 30 Nov 2025 23:59:25 +0100
 Subject: [PATCH] feat: improve responsiveness on small devices
@@ -8,14 +8,14 @@ Makes it possible to use the application for with a width as low as 550 pixels
 without problems, and is usable even below. Should not change anything for
 devices larger than 950 pixels, and nearly nothing above 800 pixels wide.
 ---
- build/main.js | 74 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
- 1 file changed, 72 insertions(+), 2 deletions(-)
+ build/main.js | 79 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 77 insertions(+), 2 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index cbfa0c5..d801768 100644
+index db6eb81..51865ff 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3576,8 +3576,8 @@
+@@ -3592,8 +3592,8 @@
          },
          windowOptions = {
            title: "Deezer Desktop",
@@ -26,14 +26,16 @@ index cbfa0c5..d801768 100644
            icon: external_electron_namespaceObject.nativeImage.createFromPath(
              getAppIcon(external_electron_namespaceObject.app)
            ),
-@@ -3714,6 +3714,76 @@
+@@ -3728,6 +3728,81 @@
          });
      }
      loadWindow() {
 +      this.appService.getWebContents().on("did-finish-load", () => {
 +        const contents = this.appService.getWebContents();
 +        if (!contents.getURL().startsWith(`https://${this.domain}/`)) return;
-+        contents.insertCSS(`
++        contents
++          .insertCSS(
++            `
 +        #page_topbar, .page-alerts, .ads-top { min-width: 0 !important; }
 +        .naboo, .page-main { min-width: auto !important; }
 +
@@ -98,11 +100,11 @@ index cbfa0c5..d801768 100644
 +            min-width: 190px !important;
 +          }
 +        }
-+        `, { cssOrigin: "user" }).catch(console.warn);
++        `,
++            { cssOrigin: "user" }
++          )
++          .catch(console.warn);
 +      });
        const report = () => {
          const canGoBack = this.appService
              .getWebContents()
--- 
-2.53.0
-

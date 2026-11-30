@@ -1,4 +1,4 @@
-From 6648cde4fefd1f40219bffe72b9452ad978768e2 Mon Sep 17 00:00:00 2001
+From 75402a5b8f4fb649206cbd982e864684fbc9f14b Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Fri, 26 Dec 2025 23:45:39 +0100
 Subject: [PATCH] feat: disable hardware acceleration
@@ -8,10 +8,10 @@ Subject: [PATCH] feat: disable hardware acceleration
  1 file changed, 5 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index cee786e..76b773a 100644
+index 72e15ac..9d96d88 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3472,6 +3472,11 @@
+@@ -3496,6 +3496,11 @@
            "autoplay-policy",
            "no-user-gesture-required"
          ),
@@ -23,6 +23,3 @@ index cee786e..76b773a 100644
          external_electron_log_default().debug("Init App second instance"),
          external_electron_namespaceObject.app.on(
            "second-instance",
--- 
-2.53.0
-

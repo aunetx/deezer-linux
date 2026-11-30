@@ -1,24 +1,26 @@
-From f9e16f0f5975b2520a9fe645361827fc4aef2703 Mon Sep 17 00:00:00 2001
+From 38e4b6c40e00599bc625a0997ab81724bb320c66 Mon Sep 17 00:00:00 2001
 From: Kmc <kmcgurty1@gmail.com>
 Date: Mon, 8 Dec 2025 16:15:32 -0500
 Subject: [PATCH] feat: adjust volume on mouse wheel
 
 ---
- build/main.js | 16 ++++++++++++++++
- 1 file changed, 16 insertions(+)
+ build/main.js | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index 5a6fb0c..cee786e 100644
+index 9dca312..72e15ac 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3882,6 +3882,22 @@
-             external_electron_namespaceObject.shell.openExternal(targetUrl);
+@@ -3932,6 +3932,26 @@
+             external_electron_namespaceObject.shell.openExternal(targetUrl));
          }
        };
 +      this.appService.getWebContents().on("did-finish-load", () => {
 +        const contents = this.appService.getWebContents();
 +        if (!contents.getURL().startsWith(`https://${this.domain}/`)) return;
-+        contents.executeJavaScript(`
++        contents
++          .executeJavaScript(
++            `
 +        document.addEventListener("wheel", (event) => {
 +          if (!event.deltaY || !event.target.closest(
 +            '#page_player [data-testid^="volume_button_"], #page_player [data-testid="volume_menu"]'
@@ -29,11 +31,10 @@ index 5a6fb0c..cee786e 100644
 +            Math.max(0, Math.min(1, player.volume - 0.05 * Math.sign(event.deltaY)))
 +          );
 +        }, { passive: false });
-+        `).catch(console.warn);
++        `
++          )
++          .catch(console.warn);
 +      });
-       this.appService
+       (this.appService
          .getWebContents()
          .setWindowOpenHandler(
--- 
-2.53.0
-

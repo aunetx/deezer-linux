@@ -1,7 +1,7 @@
-From 32888596092dd2bded632299af0782a1eb871f18 Mon Sep 17 00:00:00 2001
+From 713d6f0354af354aae461c41ae65e277e2adf624 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Sun, 30 Nov 2025 22:37:18 +0100
-Subject: [PATCH] fix: set default log level to "warn" to respect Deezer TOS; 
+Subject: [PATCH] fix: set default log level to "warn" to respect Deezer TOS;
  control log level from environment variable
 
 Original patch: Dorian Stoll <dorian.stoll@tmsp.io>
@@ -13,10 +13,10 @@ against the Deezer TOS.
  1 file changed, 12 insertions(+), 6 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index 481fc5c..b141aa2 100644
+index 1e337be..db6eb81 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3839,12 +3839,18 @@
+@@ -3853,12 +3853,18 @@
        processType: isProcessMain() ? "main" : process.type,
      }),
      (external_electron_log_default().transports.console.format = `{h}:{i}:{s}.{ms} ({processType}/{level}) ${isPlatform(PLATFORM.WINDOWS) ? ">" : "›"}  {text}`),
@@ -41,6 +41,3 @@ index 481fc5c..b141aa2 100644
      (external_electron_log_default().transports.sentry = function (msg) {
        "error" === msg.level &&
          (msg.data[0] instanceof Error
--- 
-2.48.1
-

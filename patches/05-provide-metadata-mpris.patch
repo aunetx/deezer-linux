@@ -1,18 +1,18 @@
-From b3977537f865f9cada0884a41975495c67ecb402 Mon Sep 17 00:00:00 2001
+From f17669a4a41f5676bcd0eb982456834059b7e69f Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Sun, 25 Jan 2026 03:14:31 +0100
 Subject: [PATCH] feat: Provide metadata and MPRIS compatiblity
 
 ---
- build/main.js    | 202 ++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ build/main.js    | 205 ++++++++++++++++++++++++++++++++++++++++++++++-
  build/preload.js |   5 ++
- 2 files changed, 206 insertions(+), 1 deletion(-)
+ 2 files changed, 209 insertions(+), 1 deletion(-)
 
 diff --git a/build/main.js b/build/main.js
-index 648d55d..cbfa0c5 100644
+index 2844d98..1e337be 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -1547,7 +1547,11 @@
+@@ -1555,7 +1555,11 @@
        external_electron_namespaceObject.globalShortcut.unregisterAll();
      }
      handleMediaControl(control) {
@@ -25,7 +25,7 @@ index 648d55d..cbfa0c5 100644
      }
    };
    MediaService = MediaService_decorate(
-@@ -1565,6 +1569,205 @@
+@@ -1573,6 +1577,204 @@
      ],
      MediaService
    );
@@ -185,8 +185,7 @@ index 648d55d..cbfa0c5 100644
 +        volume: p.getVolume(),
 +        repeat: p.getRepeat(),
 +        shuffle: p.isShuffle(),
-+        status:
-+          !id || stopped ? "Stopped" : playing ? "Playing" : "Paused",
++        status: !id || stopped ? "Stopped" : playing ? "Playing" : "Paused",
 +        seeked,
 +      });
 +    }
@@ -231,16 +230,16 @@ index 648d55d..cbfa0c5 100644
    const services_MediaService = MediaService;
    var MenuService_decorate = function (decorators, target, key, desc) {
        var d,
-@@ -3303,6 +3506,7 @@
+@@ -3320,6 +3522,7 @@
                }),
                external_electron_log_default().debug("Creating Window"),
                this.createWindow(),
 +              initMpris(media, this.appService, this.domain),
-               this.loadWindow();
+               this.loadWindow());
              const firstTimeFilePath = external_path_default().resolve(
                external_electron_namespaceObject.app.getPath("userData"),
 diff --git a/build/preload.js b/build/preload.js
-index 6d9e4e6..3820b4d 100644
+index 33c676f..a7eb93f 100644
 --- a/build/preload.js
 +++ b/build/preload.js
 @@ -19,6 +19,9 @@
@@ -262,6 +261,3 @@ index 6d9e4e6..3820b4d 100644
      notifyUser: (user) =>
        external_electron_namespaceObject.ipcRenderer.send(
          "shell-user-updated",
--- 
-2.53.0
-
