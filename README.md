@@ -109,9 +109,9 @@ You can tweak how the app behaves with the [launch options](#usage) below (start
 
 _\*_ This feature does not work on Flatpak because of strict sandboxing.
 
-| Shortcut                                    | Description                                                                                                                                    |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| <kbd>Ctrl</kbd>+<kbd>R</kbd>, <kbd>F5</kbd> | Reload the page, for example to refresh the home page recommendations (also in **View > Reload**, see [patch](./patches/19-reload-page.patch)) |
+| Shortcut                     | Description                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| <kbd>Ctrl</kbd>+<kbd>R</kbd> | Reload the page, for example to refresh the home page recommendations (also in **View > Reload**, see [patch](./patches/19-reload-page.patch)) |
 
 ## Custom themes
 
