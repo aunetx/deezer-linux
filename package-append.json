@@ -21,11 +21,11 @@
     "build-appimage-arm64": "electron-builder --arm64 --linux AppImage"
   },
   "dependencies": {
-    "@jellybrick/mpris-service": "2.2.3"
+    "@jellybrick/mpris-service": "2.2.4"
   },
   "devDependencies": {
-    "electron": "^44.3.0",
-    "electron-builder": "^26.0.0"
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
   },
   "desktopName": "dev.aunetx.deezer.desktop",
   "build": {
