@@ -1,4 +1,4 @@
-From 14b3f63ef8611b9870ad76dbb657b533e40b0dbe Mon Sep 17 00:00:00 2001
+From 6794799f26bef00616ed3ede7e025128a76f3a4a Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 13:28:30 +0100
 Subject: [PATCH] feat: add toggle to hide application offline banner
@@ -11,31 +11,36 @@ This solves #123 by adding the `--hide-offline-banner` command-line argument
 to hide the annoying "Application is offline" banner, that sometimes appears when
 using a VPN or DNS level blocker.
 ---
- build/main.js | 11 +++++++++++
- 1 file changed, 11 insertions(+)
+ build/main.js | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index d801768..2362cc8 100644
+index 51865ff..eace03d 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3787,6 +3787,17 @@
-         this.ipc.send("update-data", { canGoBack, canGoForward }),
-           this.history.setHistoryInfo({ canGoBack, canGoForward });
+@@ -3813,6 +3813,25 @@
+         (this.ipc.send("update-data", { canGoBack, canGoForward }),
+           this.history.setHistoryInfo({ canGoBack, canGoForward }));
        };
-+      if (process.argv.includes("--hide-offline-banner") || process.env.DZ_HIDE_OFFLINE_BANNER === "yes") {
++      if (
++        process.argv.includes("--hide-offline-banner") ||
++        process.env.DZ_HIDE_OFFLINE_BANNER === "yes"
++      ) {
 +        this.appService.getWebContents().on("did-finish-load", () => {
 +          const contents = this.appService.getWebContents();
 +          if (!contents.getURL().startsWith(`https://${this.domain}/`)) return;
-+          contents.insertCSS(`
++          contents
++            .insertCSS(
++              `
 +          .alert-wrapper:has(> div[data-testid="alert-AppOffline"]) {
 +            display: none !important;
 +          }
-+          `, { cssOrigin: "user" }).catch(console.warn);
++          `,
++              { cssOrigin: "user" }
++            )
++            .catch(console.warn);
 +        });
 +      }
-       this.appService.getWebContents().on("did-navigate-in-page", report),
+       (this.appService.getWebContents().on("did-navigate-in-page", report),
          this.appService.getWebContents().on("did-navigate", report),
          this.appService
--- 
-2.53.0
-

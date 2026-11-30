@@ -1,4 +1,4 @@
-From bc6db1fb9506d8dfa441cb9ee558701b3d30ed2e Mon Sep 17 00:00:00 2001
+From f61fed604ec1250bec8720c2940b02f4a2bf938b Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Fri, 28 Nov 2025 16:48:32 +0100
 Subject: [PATCH] fix: reduce to systray on close with respect to execution
@@ -9,12 +9,12 @@ Subject: [PATCH] fix: reduce to systray on close with respect to execution
  1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/build/main.js b/build/main.js
-index 2915d07..411964e 100644
+index 57e137e..1a95da9 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3391,7 +3391,13 @@
+@@ -3408,7 +3408,13 @@
            this._adjustViewToContentSize(),
-           mainView.setAutoResize({ width: !0, height: !0 });
+           mainView.setAutoResize({ width: !0, height: !0 }));
        } else this.appService.setWindow(this.window, void 0);
 -      if ((this.appService.setUserAgent(), isPlatform(PLATFORM.DARWIN))) {
 +      if (
@@ -25,8 +25,5 @@ index 2915d07..411964e 100644
 +        )
 +      ) {
          let isQuitting = !1;
-         external_electron_namespaceObject.app.on(
+         (external_electron_namespaceObject.app.on(
            "before-quit",
--- 
-2.48.1
-

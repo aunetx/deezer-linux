@@ -1,21 +1,24 @@
-From 34fb41808b886ee3da632267a2f867d889a00bc5 Mon Sep 17 00:00:00 2001
+From 27418bf9c7b4c155d14004a5243e27e3dd372564 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Jun 2026 16:55:10 +0200
 Subject: [PATCH] feat: sync app theme to system theme
 
 ---
- build/main.js | 46 ++++++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 46 insertions(+)
+ build/main.js | 68 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 68 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index d848a8d..7f265b9 100644
+index 551e5da..0a4331d 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3922,6 +3922,52 @@
+@@ -3976,6 +3976,74 @@
          this.window.on("unresponsive", () => {
            external_electron_log_default().warn("Window is not responsive");
-         });
-+      if (process.argv.includes("--sync-theme") || process.env.DZ_SYNC_THEME === "yes") {
+         }));
++      if (
++        process.argv.includes("--sync-theme") ||
++        process.env.DZ_SYNC_THEME === "yes"
++      ) {
 +        // Chromium does not pick up the portal color-scheme inside Flatpak, so follow it ourselves
 +        (async () => {
 +          try {
@@ -24,25 +27,41 @@ index d848a8d..7f265b9 100644
 +              "org.freedesktop.portal.Desktop",
 +              "/org/freedesktop/portal/desktop"
 +            );
-+            const settings = proxy.getInterface("org.freedesktop.portal.Settings");
++            const settings = proxy.getInterface(
++              "org.freedesktop.portal.Settings"
++            );
 +            const apply = (scheme) => {
 +              external_electron_namespaceObject.nativeTheme.themeSource =
 +                scheme === 1 ? "dark" : scheme === 2 ? "light" : "system";
 +            };
-+            let current = await settings.Read("org.freedesktop.appearance", "color-scheme");
-+            while (current && current.signature === "v") current = current.value;
++            let current = await settings.Read(
++              "org.freedesktop.appearance",
++              "color-scheme"
++            );
++            while (current && current.signature === "v")
++              current = current.value;
 +            apply(current && current.value);
 +            settings.on("SettingChanged", (namespace, key, value) => {
-+              if (namespace === "org.freedesktop.appearance" && key === "color-scheme") apply(value.value);
++              if (
++                namespace === "org.freedesktop.appearance" &&
++                key === "color-scheme"
++              )
++                apply(value.value);
 +            });
 +          } catch (err) {
-+            external_electron_log_default().warn("Unable to follow the portal color scheme:", err);
++            external_electron_log_default().warn(
++              "Unable to follow the portal color scheme:",
++              err
++            );
 +          }
 +        })();
 +        this.appService.getWebContents().on("did-finish-load", () => {
 +          const contents = this.appService.getWebContents();
 +          if (!contents.getURL().startsWith(`https://${this.domain}/`)) return;
-+          contents.executeJavaScriptInIsolatedWorld(1001, [{ code: `
++          contents
++            .executeJavaScriptInIsolatedWorld(1001, [
++              {
++                code: `
 +          const preference = matchMedia("(prefers-color-scheme: dark)");
 +          const root = document.documentElement;
 +          const body = document.body;
@@ -58,12 +77,12 @@ index d848a8d..7f265b9 100644
 +          const observer = new MutationObserver(applyTheme);
 +          observer.observe(root, { attributes: true, attributeFilter: ["data-theme", "style"] });
 +          observer.observe(body, { attributes: true, attributeFilter: ["class"] });
-+          ` }]).catch(console.warn);
++          `,
++              },
++            ])
++            .catch(console.warn);
 +        });
 +      }
      }
      loadMenu() {
-       this.window.webContents.navigationHistory.clear(),
--- 
-2.53.0
-
+       (this.window.webContents.navigationHistory.clear(),

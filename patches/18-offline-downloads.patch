@@ -1,4 +1,6 @@
+From 28c757d50c74e1742a2448af53395ac0dfcbe675 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
+Date: Tue, 24 Nov 2026 00:11:59 +0100
 Subject: [PATCH] feat: add an offline mode that keeps downloads available
 
 Downloaded songs stay available whatever the network does. Without internet at
@@ -11,10 +13,14 @@ dead does not keep the window blank.
 Known limitation: on a link that is up but carries no traffic, Chromium still
 reports online, so the downloads page opens but lists nothing.
 ---
+ build/main.js | 26 ++++++++++++++++++++++++--
+ 1 file changed, 24 insertions(+), 2 deletions(-)
+
 diff --git a/build/main.js b/build/main.js
+index 8e678f6..efd9d79 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -550,7 +550,20 @@
+@@ -550,7 +550,23 @@
              err
            )
          )
@@ -30,20 +36,26 @@ diff --git a/build/main.js b/build/main.js
 +              ),
 +          ])
 +        )
-+        .then(([autolog, online]) => (
-+          online || "/" !== hash || (hash = "/#/library/downloads"), autolog
-+        ))
++        .then(
++          ([autolog, online]) => (
++            online || "/" !== hash || (hash = "/#/library/downloads"),
++            autolog
++          )
++        )
          .then(({ logged }) => {
            if (!logged)
-             return this.clearLogginInfo(), void this.loadLoginPage(domain);
-@@ -646,7 +659,10 @@
+             return (this.clearLogginInfo(), void this.loadLoginPage(domain));
+@@ -646,7 +662,13 @@
                          : input.url,
                    { mode, credentials } = init,
                    electronInit = __rest(init, ["mode", "credentials"]);
 -                return main_namespaceObject.net.fetch(url, electronInit);
 +                return main_namespaceObject.net.fetch(
 +                  url,
-+                  Object.assign({ signal: AbortSignal.timeout(1e4) }, electronInit)
++                  Object.assign(
++                    { signal: AbortSignal.timeout(1e4) },
++                    electronInit
++                  )
 +                );
                },
              }),
