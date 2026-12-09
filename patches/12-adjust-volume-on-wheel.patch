@@ -1,4 +1,4 @@
-From 38e4b6c40e00599bc625a0997ab81724bb320c66 Mon Sep 17 00:00:00 2001
+From bf071b12e821df13077374319a1143a60ddb5db3 Mon Sep 17 00:00:00 2001
 From: Kmc <kmcgurty1@gmail.com>
 Date: Mon, 8 Dec 2025 16:15:32 -0500
 Subject: [PATCH] feat: adjust volume on mouse wheel
@@ -8,10 +8,10 @@ Subject: [PATCH] feat: adjust volume on mouse wheel
  1 file changed, 20 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index 9dca312..72e15ac 100644
+index 0225cd2..d5d4e7e 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3932,6 +3932,26 @@
+@@ -3945,6 +3945,26 @@
              external_electron_namespaceObject.shell.openExternal(targetUrl));
          }
        };

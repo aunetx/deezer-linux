@@ -1,4 +1,4 @@
-From 72c1326fe7443778afcf68302ba8aa1217c81aab Mon Sep 17 00:00:00 2001
+From 59b1bd25d018ddd02d6a06417bf04bb96a6fec3f Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 15:04:30 +0100
 Subject: [PATCH] feat(patch): disable notifications
@@ -8,10 +8,10 @@ Subject: [PATCH] feat(patch): disable notifications
  1 file changed, 8 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index c920035..f3453ab 100644
+index 5519128..91bfbfe 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3466,6 +3466,14 @@
+@@ -3469,6 +3469,14 @@
          this.init());
      }
      init() {

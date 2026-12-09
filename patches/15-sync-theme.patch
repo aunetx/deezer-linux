@@ -1,4 +1,4 @@
-From 27418bf9c7b4c155d14004a5243e27e3dd372564 Mon Sep 17 00:00:00 2001
+From 215145566a922ce70d64771174613594c3d3ad97 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Jun 2026 16:55:10 +0200
 Subject: [PATCH] feat: sync app theme to system theme
@@ -8,10 +8,10 @@ Subject: [PATCH] feat: sync app theme to system theme
  1 file changed, 68 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index 551e5da..0a4331d 100644
+index 7334eb9..bb07756 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3976,6 +3976,74 @@
+@@ -3989,6 +3989,74 @@
          this.window.on("unresponsive", () => {
            external_electron_log_default().warn("Window is not responsive");
          }));

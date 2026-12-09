@@ -1,4 +1,4 @@
-From c8743c10c22c7056b540b684276fe5203fcd2cbf Mon Sep 17 00:00:00 2001
+From cd787bbaa3466a1bc862d1d032016d086a9aaf17 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Sun, 30 Nov 2025 23:59:25 +0100
 Subject: [PATCH] feat: improve responsiveness on small devices
@@ -7,26 +7,57 @@ Based on patch by josselinonduty <contact@josselinonduty.fr>
 Makes it possible to use the application for with a width as low as 550 pixels
 without problems, and is usable even below. Should not change anything for
 devices larger than 950 pixels, and nearly nothing above 800 pixels wide.
+
+On top of that, with --enable-mobile or DZ_ENABLE_MOBILE=yes, add a layout for
+phones running Linux, which get the desktop layout squeezed into a narrow
+window: the sidebar takes most of the screen, the player bar overflows and
+track lists lose their titles. A style sheet (mobile.css) is added to the
+app's own narrow window rules, without changing how the app works: the
+sidebar becomes an icon bar at the bottom, the top bar and pages use the full
+width, the player becomes a floating card above that bar with the main
+controls and a thin progress line (the other controls show while the queue is
+open), carousels scroll sideways, album, playlist, artist and profile headers
+fit the screen, track rows keep the cover, the title, the artist and the menu,
+and the account pages (tabs, forms, devices, notifications) are laid out in a
+single column. The window can also shrink to 360px.
 ---
- build/main.js | 79 +++++++++++++++++++++++++++++++++++++++++++++++++--
- 1 file changed, 77 insertions(+), 2 deletions(-)
+ build/main.js    |  96 +++++-
+ build/mobile.css | 788 +++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 880 insertions(+), 4 deletions(-)
+ create mode 100644 build/mobile.css
 
 diff --git a/build/main.js b/build/main.js
-index db6eb81..51865ff 100644
+index db6eb81..b297636 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3592,8 +3592,8 @@
+@@ -3061,10 +3061,13 @@
+         decorator(target, key, paramIndex);
+       };
+     };
++  const isMobileView =
++    process.argv.includes("--enable-mobile") ||
++    process.env.DZ_ENABLE_MOBILE === "yes";
+   let WindowStateService = class {
+     constructor(app) {
+-      ((this.minWidth = 990),
+-        (this.minHeight = 600),
++      ((this.minWidth = isMobileView ? 360 : 990),
++        (this.minHeight = isMobileView ? 450 : 600),
+         (this.defaultWidth = 990),
+         (this.defaultHeight = 600),
+         (this.app = app));
+@@ -3592,8 +3595,8 @@
          },
          windowOptions = {
            title: "Deezer Desktop",
 -          minWidth: 990,
 -          minHeight: 600,
-+          minWidth: 450,
++          minWidth: isMobileView ? 360 : 450,
 +          minHeight: 450,
            icon: external_electron_namespaceObject.nativeImage.createFromPath(
              getAppIcon(external_electron_namespaceObject.app)
            ),
-@@ -3728,6 +3728,81 @@
+@@ -3728,6 +3731,91 @@
          });
      }
      loadWindow() {
@@ -104,7 +135,811 @@ index db6eb81..51865ff 100644
 +            { cssOrigin: "user" }
 +          )
 +          .catch(console.warn);
++        if (isMobileView)
++          contents
++            .insertCSS(
++              external_fs_default().readFileSync(
++                external_path_default().join(__dirname, "mobile.css"),
++                "utf8"
++              ),
++              { cssOrigin: "user" }
++            )
++            .catch(console.warn);
 +      });
        const report = () => {
          const canGoBack = this.appService
              .getWebContents()
+diff --git a/build/mobile.css b/build/mobile.css
+new file mode 100644
+index 0000000..65a9f14
+--- /dev/null
++++ b/build/mobile.css
+@@ -0,0 +1,788 @@
++/*
++ * Phone layout for the Deezer web app (--enable-mobile).
++ *
++ * Plain CSS on top of the app's own narrow-window rules: the sidebar becomes
++ * a bottom navigation bar, the top bar and the pages use the whole width, the
++ * player bar floats just above the navigation bar, and the few screens that
++ * break at phone width are stacked. Nothing is moved around by script.
++ */
++
++:root {
++  --dz-gutter: 16px;
++  --dz-nav-height: 56px;
++  --dz-player-height: 64px;
++  --dz-topbar-height: 64px;
++  --layout-topbar-height: var(--dz-topbar-height) !important;
++  -webkit-tap-highlight-color: transparent;
++}
++
++.naboo {
++  --layout-sidebar-width: 0px !important;
++  min-width: 0 !important;
++}
++
++/* ------------------------------------------------------ Navigation bar */
++
++/*
++ * The sidebar becomes a bar of icons at the bottom: Home, Explore, then the
++ * library sections (favourites, playlists, albums, artists, podcasts and
++ * downloads). The logo, the shortcuts and the playlist list are left out.
++ * The icons keep a comfortable size: when they do not all fit, the bar
++ * scrolls sideways and a fade shows on the edge that has more to reveal.
++ */
++.naboo > :not([role="main"]) > :has(a[href$="/library/downloads"]) {
++  inset: auto 0 0 !important;
++  display: flex !important;
++  flex-direction: row !important;
++  align-items: stretch !important;
++  width: auto !important;
++  height: var(--dz-nav-height) !important;
++  padding: 0 4px !important;
++  overflow: auto hidden !important;
++  overscroll-behavior-x: contain !important;
++  scrollbar-width: none !important;
++  border-top: 1px solid var(--tempo-colors-divider-neutral-primary-default) !important;
++  background: var(--tempo-colors-background-neutral-secondary-default) !important;
++  z-index: 310 !important;
++
++  /* The fades stick to the edges of the bar; they only show when it scrolls */
++  &::before,
++  &::after {
++    content: "" !important;
++    position: sticky !important;
++    flex: none !important;
++    align-self: stretch !important;
++    width: 32px !important;
++    opacity: 0;
++    pointer-events: none !important;
++    z-index: 1 !important;
++    animation-timing-function: linear !important;
++    animation-fill-mode: both !important;
++    animation-timeline: scroll(nearest inline) !important;
++  }
++
++  &::before {
++    left: 0 !important;
++    margin-right: -32px !important;
++    background: linear-gradient(to right, var(--tempo-colors-background-neutral-secondary-default) 20%, transparent) !important;
++    animation-name: dz-fade-in !important;
++    animation-range: 0 32px !important;
++  }
++
++  &::after {
++    right: 0 !important;
++    margin-left: -32px !important;
++    background: linear-gradient(to left, var(--tempo-colors-background-neutral-secondary-default) 20%, transparent) !important;
++    animation-name: dz-fade-out !important;
++    animation-range: calc(100% - 32px) 100% !important;
++  }
++
++  /* Only the containers on the way to the links are kept, flattened */
++  & > *,
++  & > * > :is(.chakra-stack, :has(> a[href$="/channels/explore/explore-tab"])),
++  & > * > :has(> * > a[href$="/library/downloads"]),
++  & .chakra-stack:has(> a[href$="/library/downloads"]),
++  & .chakra-stack > :has(> [role="group"] > button > [data-testid="ChevronLeftIcon"]),
++  & [role="group"]:has(> button > [data-testid="ChevronLeftIcon"]) {
++    display: contents !important;
++  }
++
++  & > * > .chakra-stack > :not(:has(> [role="group"] > button > [data-testid="ChevronLeftIcon"])),
++  & > * > :not(.chakra-stack, :has(a[href$="/channels/explore/explore-tab"], a[href$="/library/downloads"])),
++  & > * > :has(> * > a[href$="/library/downloads"]) > :not(.chakra-stack),
++  & button:has(> [data-testid="ChevronRightIcon"]) {
++    display: none !important;
++  }
++
++  & a:is([href$="/channels/explore/explore-tab"], [href*="/library/"]:not([role])),
++  & a:has(+ a[href$="/channels/explore/explore-tab"]) {
++    flex: 1 0 64px !important;
++    display: flex !important;
++    align-items: center !important;
++    justify-content: center !important;
++    width: auto !important;
++    min-width: 64px !important;
++    height: 100% !important;
++    margin: 0 !important;
++    padding: 0 !important;
++    border-radius: 0 !important;
++    background: none !important;
++
++    /* Icon only; the name stays for screen readers */
++    & > :not(svg) {
++      position: absolute !important;
++      width: 1px !important;
++      height: 1px !important;
++      overflow: hidden !important;
++      clip-path: inset(50%) !important;
++      white-space: nowrap !important;
++    }
++
++    & > svg {
++      box-sizing: content-box !important;
++      width: 24px !important;
++      height: 24px !important;
++      margin: 0 !important;
++      padding: 4px 10px !important;
++      border-radius: 16px !important;
++    }
++
++    &:has(> svg[data-testid$="FilledIcon"]) > svg {
++      background: color-mix(in srgb, var(--tempo-colors-icon-accent-primary-default) 18%, transparent) !important;
++    }
++  }
++
++  /* The back button moves to the top left corner of the screen */
++  & button:has(> [data-testid="ChevronLeftIcon"]) {
++    position: fixed !important;
++    top: calc((var(--dz-topbar-height) - 40px) / 2) !important;
++    left: 8px !important;
++    width: 40px !important;
++    height: 40px !important;
++    border-radius: 50% !important;
++    z-index: 311 !important;
++
++    & svg {
++      width: 24px !important;
++      height: 24px !important;
++    }
++  }
++}
++
++@keyframes dz-fade-in {
++  from { opacity: 0; }
++  to { opacity: 1; }
++}
++
++@keyframes dz-fade-out {
++  from { opacity: 1; }
++  to { opacity: 0; }
++}
++
++/* ------------------------------------------------------------ Top bar */
++
++.page-topbar {
++  left: 0 !important;
++  right: 0 !important;
++  width: auto !important;
++  min-width: 0 !important;
++  height: var(--dz-topbar-height) !important;
++  padding-inline: 56px 8px !important;
++  gap: 4px !important;
++
++  & .topbar-search {
++    flex: 1 !important;
++    width: auto !important;
++    min-width: 0 !important;
++    max-width: none !important;
++    margin: 0 !important;
++  }
++
++  & .topbar-search-form,
++  & .topbar-search-form input {
++    width: 100% !important;
++    max-width: none !important;
++  }
++
++  & .topbar-action {
++    flex: none !important;
++    margin: 0 !important;
++  }
++}
++
++/* Recent searches and suggestions open at the width of the screen */
++.chakra-popover__popper:has(> [data-testid="search_popper"]) {
++  left: 0 !important;
++  right: 0 !important;
++  min-width: 0 !important;
++  max-width: 100vw !important;
++
++  & > [data-testid="search_popper"] {
++    width: auto !important;
++    max-width: calc(100vw - 16px) !important;
++    margin-inline: 8px !important;
++  }
++}
++
++/* ------------------------------------------------------------- Player */
++
++/*
++ * The player bar becomes a floating card above the navigation bar, as on
++ * Android. It is a full bar: the title and artist, shuffle, previous, play,
++ * next, repeat, the lyrics and the queue, with the progress along
++ * its bottom edge. The cover and the heart are a bonus for wider screens.
++ * The id is repeated to outrank the app's own narrow-window rules for this
++ * bar. The audio settings join the controls while the queue is open; their
++ * menu opens from inside the card, which must not clip its content.
++ */
++#page_player#page_player > div:first-child {
++  inset: auto 8px calc(var(--dz-nav-height) + 8px) !important;
++  width: auto !important;
++  height: var(--dz-player-height) !important;
++  border: 1px solid var(--tempo-colors-divider-neutral-primary-default, transparent) !important;
++  border-radius: var(--tempo-radii-s, 12px) !important;
++  box-shadow: 0 4px 16px rgb(0 0 0 / 0.16) !important;
++  overflow: visible !important;
++  padding: 0 !important;
++
++  & > div:first-child {
++    height: 100% !important;
++    padding: 0 4px 0 8px !important;
++    gap: 4px !important;
++  }
++
++  /* Cover, title and artist take the room the controls leave */
++  & div:has(> [data-testid="item_cover"]) {
++    flex: 1 1 auto !important;
++    min-width: 0 !important;
++    overflow: hidden !important;
++    gap: 10px !important;
++
++    & > * {
++      margin: 0 !important;
++    }
++
++    & > [data-testid="item_cover"] {
++      display: none !important;
++      flex: none !important;
++      width: 44px !important;
++      min-width: 0 !important;
++      height: 44px !important;
++      border-radius: 6px !important;
++      overflow: hidden !important;
++    }
++
++    & > div:has([data-testid="item_title"]) {
++      display: flex !important;
++      flex: 1 1 auto !important;
++      flex-direction: column !important;
++      justify-content: center !important;
++      min-width: 0 !important;
++      width: auto !important;
++      max-width: none !important;
++      overflow: hidden !important;
++
++      & * {
++        min-width: 0 !important;
++        max-width: 100% !important;
++      }
++
++      & .marquee-content {
++        overflow: hidden !important;
++        white-space: nowrap !important;
++        text-overflow: ellipsis !important;
++      }
++    }
++
++    & > div:has([data-testid^="add_to_favorite_button"]) {
++      display: none !important;
++      flex: none !important;
++    }
++
++    & [data-testid="add_to_playlist_button"] {
++      display: none !important;
++    }
++
++    /* Wide enough for the cover and the heart */
++    @media (min-width: 520px) {
++      & > [data-testid="item_cover"],
++      & > div:has([data-testid^="add_to_favorite_button"]) {
++        display: flex !important;
++      }
++    }
++  }
++
++  /* The controls keep their size; the progress becomes a line at the bottom */
++  & div:has(> .slider) {
++    flex: none !important;
++    width: auto !important;
++    min-width: 0 !important;
++    margin: 0 !important;
++    padding: 0 !important;
++  }
++
++  /*
++   * The progress runs along the bottom edge, inset from the corners. The
++   * input is exactly as wide as the track plus one thumb so the thumb sits
++   * on the filled end of the bar.
++   */
++  & .slider {
++    position: absolute !important;
++    inset: auto 20px 4px !important;
++    width: auto !important;
++    height: 6px !important;
++    margin: 0 !important;
++    opacity: 1 !important;
++
++    & > :not(.slider-track) {
++      display: none !important;
++    }
++
++    & .slider-track {
++      position: absolute !important;
++      inset: 0 !important;
++      height: 6px !important;
++    }
++
++    & .slider-track-input {
++      position: absolute !important;
++      inset: auto -7px !important;
++      top: 50% !important;
++      width: calc(100% + 14px) !important;
++      height: 20px !important;
++      margin: -10px 0 0 !important;
++
++      &::-webkit-slider-thumb {
++        width: 14px !important;
++        height: 14px !important;
++        opacity: 1 !important;
++      }
++    }
++  }
++
++  & .chakra-button__group:has(> [data-testid="queue_list_button"]) {
++    flex: none !important;
++    margin: 0 !important;
++  }
++
++  /* The audio settings menu keeps clear of the screen edge */
++  & .chakra-popover__content {
++    max-width: calc(100vw - 16px) !important;
++    translate: -8px 0;
++  }
++
++  /* Phones set the volume with their own buttons; the audio settings are
++     in the extended player */
++  &
++    :is(
++      [data-testid^="volume_button"],
++      [data-testid="audio_settings_button"]
++    ) {
++    display: none !important;
++  }
++}
++
++/* With the queue open, the card shows every control instead of the title */
++body:has(.player-full) #page_player#page_player > div:first-child {
++  & div:has(> [data-testid="item_cover"]) {
++    flex: none !important;
++
++    & > div:not([data-testid="item_cover"]) {
++      display: none !important;
++    }
++  }
++
++  & div:has(> .slider) {
++    flex: 1 1 auto !important;
++    align-items: center !important;
++  }
++
++  & [data-testid="audio_settings_button"] {
++    display: flex !important;
++  }
++}
++
++/* --------------------------------------------------------------- Pages */
++
++[role="main"] {
++  min-width: 0 !important;
++  margin-inline: 0 !important;
++  padding-bottom: calc(var(--dz-nav-height) + var(--dz-player-height) + 16px) !important;
++}
++
++/* Scrollbars take room a phone doesn't give; scrolling works by touch */
++* {
++  scrollbar-width: none !important;
++}
++
++/* Top-level sections sit on a 16px page gutter */
++[role="main"] section:not(section section) {
++  padding-inline: var(--dz-gutter) !important;
++}
++
++[data-testid="section-renderer"] > section {
++  padding-inline: 0 !important;
++}
++
++/* Carousels show several cards and scroll sideways instead of paging */
++[data-testid="section-renderer"] {
++  & div:is(:has(> * > [data-testid$="_thumbnail"]), :has(> [data-testid$="_thumbnail"])) {
++    grid-template-columns: none !important;
++    grid-auto-columns: 148px !important;
++  }
++
++  & [role="group"]:has(> button > [data-testid="ChevronLeftIcon"]) {
++    display: none !important;
++  }
++
++  /* Long titles take two lines at most, so one card can't stretch the row */
++  & [data-testid$="_thumbnail"] h2 {
++    display: -webkit-box !important;
++    -webkit-box-orient: vertical !important;
++    -webkit-line-clamp: 2 !important;
++    overflow: hidden !important;
++  }
++
++  /* Flow moods: a row of equal circles with one-line names, scrolling sideways */
++  & div:has(> div > [data-testid^="flow-config-"]) {
++    gap: 12px !important;
++    overflow-x: auto !important;
++
++    & > div {
++      flex: none !important;
++      width: 88px !important;
++      max-width: none !important;
++      margin: 0 !important;
++    }
++
++    & [data-testid^="flow-config-"] {
++      width: 100% !important;
++
++      & > div:not(:first-child) {
++        width: 100% !important;
++        overflow: hidden !important;
++        white-space: nowrap !important;
++        text-overflow: ellipsis !important;
++        text-align: center !important;
++      }
++    }
++  }
++}
++
++/* Library grids: two cards per row */
++[data-testid="thumbnail-grid"] > div {
++  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
++}
++
++/* Album, playlist and artist headers: the cover above the title */
++[data-testid="masthead"] {
++  flex-direction: column !important;
++  align-items: flex-start !important;
++  gap: 16px !important;
++  height: auto !important;
++
++  & > * {
++    width: auto !important;
++    max-width: 100% !important;
++    margin-inline: 0 !important;
++  }
++
++  & > :first-child {
++    width: min(240px, 60vw) !important;
++    height: auto !important;
++    aspect-ratio: 1 !important;
++  }
++
++  & > :not(:first-child) {
++    align-self: stretch !important;
++  }
++}
++
++div:has(> [data-testid="toolbar"]) {
++  flex-wrap: wrap !important;
++  row-gap: 12px !important;
++
++  & > :not([data-testid="toolbar"]) {
++    width: 100% !important;
++    min-width: 0 !important;
++    margin-inline-start: 0 !important;
++  }
++}
++
++/* ---------------------------------------------------------- Track rows */
++
++/*
++ * Track rows: cover, title with the artist under it, then the menu. The
++ * first cell takes the row, so the cover and its play button keep their
++ * size; durations, checkboxes and the per-row lyrics and favourite buttons
++ * (both in the menu) are left out. The queue keeps its remove button.
++ */
++[role="grid"] {
++  & :is([role="row"], [role="rowgroup"]):has(> [role="columnheader"]) {
++    display: none !important;
++  }
++
++  & [role="row"] > div {
++    position: relative !important;
++    display: grid !important;
++    grid-template-columns: minmax(0, 1fr) auto !important;
++    align-items: center !important;
++    column-gap: 4px !important;
++  }
++
++  & [role="gridcell"] {
++    min-width: 0 !important;
++    max-width: none !important;
++  }
++
++  & [role="gridcell"]:first-child {
++    grid-area: 1 / 1 !important;
++    width: auto !important;
++
++    & > :first-child {
++      flex: none !important;
++      width: 40px !important;
++    }
++
++    & > :has([data-testid="title"]) {
++      flex: 1 1 auto !important;
++      min-width: 0 !important;
++    }
++
++    & button:has(> :is([data-testid="MicrophoneIcon"], [data-testid^="Heart"])) {
++      display: none !important;
++    }
++  }
++
++  & [role="gridcell"]:first-child:has(~ [role="gridcell"] [data-testid="artist"]) > :has([data-testid="title"]) {
++    align-self: flex-start !important;
++  }
++
++  & [role="gridcell"]:has([data-testid="artist"]) {
++    grid-area: 1 / 1 !important;
++    align-self: end !important;
++    justify-self: start !important;
++    width: auto !important;
++    max-width: calc(100% - 120px) !important;
++    margin: 0 0 8px 56px !important;
++    overflow: hidden !important;
++    font-size: 13px !important;
++    white-space: nowrap !important;
++    text-overflow: ellipsis !important;
++  }
++
++  & [role="gridcell"]:has([data-testid="CrossIcon"]) {
++    grid-area: 1 / 2 !important;
++    width: auto !important;
++  }
++
++  & [role="gridcell"]:not(:first-child, :has([data-testid="artist"]), :has([data-testid="CrossIcon"])) {
++    display: none !important;
++  }
++}
++
++/* ---------------------------------------------------------- Queue view */
++
++/* The queue's list ends above the player card and its heading gets its own line */
++.player-full {
++  bottom: var(--dz-nav-height) !important;
++
++  & .player-container {
++    bottom: calc(var(--dz-player-height) + 16px) !important;
++    height: auto !important;
++    margin-inline: 8px !important;
++  }
++
++  & .queuelist-header {
++    flex: none !important;
++    flex-wrap: wrap !important;
++    height: auto !important;
++    min-height: 0 !important;
++    gap: 8px !important;
++
++    & .queuelist-heading {
++      flex-basis: 100% !important;
++    }
++  }
++}
++
++/* ------------------------------------------------- Profile and account */
++
++/* The profile header: a small avatar beside the name instead of a huge one */
++[data-testid="masthead"]:has([data-testid="user-cover"]) {
++  flex-direction: row !important;
++  align-items: center !important;
++  gap: 16px !important;
++
++  & > :first-child {
++    flex: none !important;
++    width: 96px !important;
++  }
++
++  & > :not(:first-child) {
++    align-self: center !important;
++    flex: 1 1 auto !important;
++    min-width: 0 !important;
++  }
++
++  & .profile-header-info h2 {
++    font-size: 32px !important;
++    line-height: 1.1 !important;
++    overflow-wrap: anywhere !important;
++  }
++}
++
++/*
++ * Tab bars that collapse into a "More" menu: the menu is anchored to the right
++ * of its button, which is off the screen when the bar starts at the left edge.
++ * It opens to the right of the button instead.
++ */
++.navbar-dropdown > .dropdown-menu {
++  left: 0 !important;
++  right: auto !important;
++}
++
++/* Account pages: the card and its page gutter take less room */
++[role="main"] > div:has(a[data-testid="settings-tab"]) > div:not(:has(> nav)) {
++  padding: 16px 12px !important;
++
++  & > .chakra-container {
++    max-width: none !important;
++    padding: 16px !important;
++  }
++
++  & button.chakra-button {
++    max-width: 100% !important;
++    height: auto !important;
++    min-height: 40px !important;
++    white-space: normal !important;
++  }
++
++  /* Rows made of a text and an action stack instead of squeezing each other */
++  & div:has(> p + button.chakra-button) {
++    flex-direction: column !important;
++    align-items: stretch !important;
++    gap: 12px !important;
++  }
++
++  /* The avatar and the name sit side by side */
++  & .chakra-container > div > .chakra-stack > .chakra-stack:first-child {
++    flex-direction: row !important;
++    align-items: center !important;
++    text-align: start !important;
++    gap: 16px !important;
++
++    & > :first-child {
++      flex: none !important;
++      align-self: flex-start !important;
++      width: 80px !important;
++      height: 80px !important;
++    }
++
++    & figure.thumbnail,
++    & .picture {
++      width: 80px !important;
++      height: 80px !important;
++    }
++
++    & > .chakra-stack {
++      flex: 1 1 auto !important;
++      align-items: flex-start !important;
++      min-width: 0 !important;
++    }
++
++    & :is(h3, p) {
++      text-align: start !important;
++    }
++
++    & h3 {
++      font-size: 28px !important;
++      line-height: 1.1 !important;
++    }
++  }
++
++  /* Private information and its shortcuts */
++  & fieldset {
++    min-width: 0 !important;
++  }
++
++  & .chakra-radio-group {
++    width: 100% !important;
++    flex-wrap: wrap !important;
++    row-gap: 8px !important;
++  }
++
++  & div:has(> button + button) {
++    display: flex !important;
++    flex-direction: column !important;
++    width: 100% !important;
++    gap: 8px !important;
++    overflow: visible !important;
++
++    & > button {
++      width: 100% !important;
++    }
++  }
++
++  /* Devices: icon, text and delete button on one row */
++  & .chakra-table:has(td > button) {
++    display: block !important;
++    width: 100% !important;
++
++    & tbody {
++      display: block !important;
++    }
++
++    & tr {
++      display: flex !important;
++      align-items: center !important;
++      gap: 12px !important;
++    }
++
++    & td {
++      padding: 12px 0 !important;
++    }
++
++    & td:nth-child(2) {
++      flex: 1 1 auto !important;
++      min-width: 0 !important;
++    }
++
++    & td:first-child,
++    & td:last-child {
++      flex: none !important;
++      width: auto !important;
++    }
++  }
++
++  /*
++   * Notification preferences: each row gets the whole width for its text and
++   * the three checkboxes below it, under the column titles at the section top.
++   */
++  & .chakra-table:has(thead) {
++    display: block !important;
++    width: 100% !important;
++
++    & :is(thead, tbody, caption) {
++      display: block !important;
++    }
++
++    & tr {
++      display: grid !important;
++      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
++      align-items: center !important;
++      justify-items: center !important;
++      row-gap: 8px !important;
++      padding-block: 12px !important;
++      border-bottom: 1px solid var(--tempo-colors-divider-neutral-primary-default) !important;
++    }
++
++    & thead th:first-child {
++      display: none !important;
++    }
++
++    & thead tr {
++      position: sticky !important;
++      top: var(--dz-topbar-height) !important;
++      z-index: 1 !important;
++      background: var(--tempo-colors-background-neutral-secondary-default) !important;
++    }
++
++    & :is(th, td) {
++      width: auto !important;
++      min-width: 0 !important;
++      padding: 0 !important;
++      border: 0 !important;
++    }
++
++    & tbody th {
++      grid-column: 1 / -1 !important;
++      justify-self: stretch !important;
++      text-align: start !important;
++    }
++
++    & :is(th, td) :is(p, span) {
++      max-width: 100% !important;
++    }
++  }
++}
