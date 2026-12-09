@@ -1,4 +1,4 @@
-From 6794799f26bef00616ed3ede7e025128a76f3a4a Mon Sep 17 00:00:00 2001
+From 63284fd97d326bc85d4f106c8110f2633c2a33ec Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 13:28:30 +0100
 Subject: [PATCH] feat: add toggle to hide application offline banner
@@ -15,10 +15,10 @@ using a VPN or DNS level blocker.
  1 file changed, 19 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index 51865ff..eace03d 100644
+index b297636..a2a2e95 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3813,6 +3813,25 @@
+@@ -3826,6 +3826,25 @@
          (this.ipc.send("update-data", { canGoBack, canGoForward }),
            this.history.setHistoryInfo({ canGoBack, canGoForward }));
        };

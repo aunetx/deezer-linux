@@ -1,4 +1,4 @@
-From 4925fd69f53c0abe51b3fab73db598bea6787351 Mon Sep 17 00:00:00 2001
+From f49be9329062dc679da3a3035660ef3b9fbafa98 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 15:42:45 +0100
 Subject: [PATCH] feat: make thumbar actions actually work
@@ -8,7 +8,7 @@ Subject: [PATCH] feat: make thumbar actions actually work
  1 file changed, 22 insertions(+), 5 deletions(-)
 
 diff --git a/build/main.js b/build/main.js
-index f3453ab..9dca312 100644
+index 91bfbfe..0225cd2 100644
 --- a/build/main.js
 +++ b/build/main.js
 @@ -890,6 +890,7 @@

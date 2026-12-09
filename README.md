@@ -38,15 +38,15 @@ It packages the app in a number of formats:
 
 ### Which package should I choose?
 
-| Method        | Best for                                          | How to get it                                                                                                                                                                   |
-| ------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Flatpak**\* | Sandboxed, auto-updated, works everywhere         | [**Install from Flathub**](https://flathub.org/apps/dev.aunetx.deezer) or `flatpak install flathub dev.aunetx.deezer`                                                           |
-| **Snap**\*    | Ubuntu and Snap-based distros                     | [**Install from the Snap Store**](https://snapcraft.io/deezer-desktop) or `sudo snap install deezer-desktop`                                                                    |
-| **AppImage**  | A single portable file, no installation needed    | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                       |
-| **Nix**       | NixOS and other distros using Nix package manager | Add the [Nix version](https://search.nixos.org/packages?query=deezer-desktop&show=deezer-desktop) available in `unstable` and current releases to your configuration or run it once with `nix-shell -p deezer-desktop --run deezer-desktop`            |
-| **`.deb`**    | Debian, Ubuntu, Pop!\_OS, elementary OS…          | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                       |
-| **`.rpm`**    | Fedora, Red Hat, CentOS, openSUSE…                | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                       |
-| **`.tar.xz`** | Any other distro. Set up and run                  | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                       |
+| Method        | Best for                                          | How to get it                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Flatpak**\* | Sandboxed, auto-updated, works everywhere         | [**Install from Flathub**](https://flathub.org/apps/dev.aunetx.deezer) or `flatpak install flathub dev.aunetx.deezer`                                                                                                                       |
+| **Snap**\*    | Ubuntu and Snap-based distros                     | [**Install from the Snap Store**](https://snapcraft.io/deezer-desktop) or `sudo snap install deezer-desktop`                                                                                                                                |
+| **AppImage**  | A single portable file, no installation needed    | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                                                                                   |
+| **Nix**       | NixOS and other distros using Nix package manager | Add the [Nix version](https://search.nixos.org/packages?query=deezer-desktop&show=deezer-desktop) available in `unstable` and current releases to your configuration or run it once with `nix-shell -p deezer-desktop --run deezer-desktop` |
+| **`.deb`**    | Debian, Ubuntu, Pop!\_OS, elementary OS…          | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                                                                                   |
+| **`.rpm`**    | Fedora, Red Hat, CentOS, openSUSE…                | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                                                                                   |
+| **`.tar.xz`** | Any other distro. Set up and run                  | [Download from the releases page](https://github.com/aunetx/deezer-linux/releases/latest)                                                                                                                                                   |
 
 All packages for every release are listed on the [**releases page**](https://github.com/aunetx/deezer-linux/releases/latest).
 
@@ -86,6 +86,7 @@ You can tweak how the app behaves with the [launch options](#usage) below (start
 | `--hide-offline-banner`                                                              | Hide the "Application is offline" banner that appears when using a VPN or DNS blocker (see [patch](./patches/08-hide-offline-banner.patch))                   |
 | `--disable-animations`                                                               | Disable animations (see [patch](./patches/09-disable-animations.patch))                                                                                       |
 | `--disable-notifications`                                                            | Disable notifications (see [patch](./patches/10-disable-notifications.patch))                                                                                 |
+| `--enable-mobile`                                                                    | Fit the layout to phone screens (see [patch](./patches/07-improve-responsiveness.patch))                                                                      |
 | `--sync-theme` _\*_                                                                  | Sync the app's theme (dark/light) to the OS theme (see [patch](./patches/15-sync-theme.systempatch))                                                          |
 | `--custom-theme=<path>`                                                              | Load a custom CSS theme from `<path>`, applied and hot-reloaded at runtime (see [Custom themes](#custom-themes) and [patch](./patches/16-custom-theme.patch)) |
 | `--disable-hardware-acceleration`                                                    | Disable hardware acceleration (useful for systems with GPU issues) (see [patch](./patches/13-disable-hardware-acceleration.patch))                            |
@@ -101,6 +102,7 @@ You can tweak how the app behaves with the [launch options](#usage) below (start
 | `DZ_HIDE_OFFLINE_BANNER`           | `yes`,`no`                                      | Hide the "Application is offline" banner (see [patch](./patches/08-hide-offline-banner.patch))                         |
 | `DZ_DISABLE_ANIMATIONS`            | `yes`,`no`                                      | Disable animations (see [patch](./patches/09-disable-animations.patch))                                                |
 | `DZ_DISABLE_NOTIFICATIONS`         | `yes`,`no`                                      | Disable notifications (see [patch](./patches/10-disable-notifications.patch))                                          |
+| `DZ_ENABLE_MOBILE`                 | `yes`,`no`                                      | Fit the layout to phone screens (see [patch](./patches/07-improve-responsiveness.patch))                               |
 | `DZ_SYNC_THEME` _\*_               | `yes`,`no`                                      | Sync the app's theme to the OS theme (see [patch](./patches/15-sync-theme.patch))                                      |
 | `DZ_DISABLE_HARDWARE_ACCELERATION` | `yes`,`no`                                      | Disable hardware acceleration (see [patch](./patches/13-disable-hardware-acceleration.patch))                          |
 | `DZ_RESOURCES_PATH`                | _path_                                          | Override the default resources path (see [patch](./patches/14-override-resources-path.patch))                          |
@@ -332,6 +334,7 @@ make build_nix_{arch}
 ```
 
 To run it, you can use:
+
 ```sh
 ./artifacts/{arch}/nix-result/bin/deezer-desktop
 ```
