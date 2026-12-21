@@ -1,4 +1,4 @@
-From e7f2fceb5b46d106f3b6a830244126926bb74767 Mon Sep 17 00:00:00 2001
+From 443496c9a86fc15ff393dcb48ab68a298907aa33 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 24 Aug 2026 12:00:00 +0200
 Subject: [PATCH] feat: custom theme via user-provided CSS file
@@ -8,10 +8,10 @@ Subject: [PATCH] feat: custom theme via user-provided CSS file
  1 file changed, 47 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index 0a4331d..acf6c2a 100644
+index bb07756..64c470f 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3455,6 +3455,52 @@
+@@ -3458,6 +3458,52 @@
        step((generator = generator.apply(thisArg, _arguments || [])).next());
      });
    };
@@ -64,7 +64,7 @@ index 0a4331d..acf6c2a 100644
    const application = new (class {
      constructor() {
        ((this.originalUserAgent = ""),
-@@ -3744,6 +3790,7 @@
+@@ -3747,6 +3793,7 @@
          else this.window.hide();
        }),
          this.appService.enableDevMode());

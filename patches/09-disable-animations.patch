@@ -1,4 +1,4 @@
-From f4b378a59ba0167a6b812a64842a93a741f4acc2 Mon Sep 17 00:00:00 2001
+From becd232228394922d40f5c9b2552a22f4412ad04 Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Mon, 1 Dec 2025 14:15:09 +0100
 Subject: [PATCH] feat: disable animations
@@ -8,10 +8,10 @@ Subject: [PATCH] feat: disable animations
  1 file changed, 20 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index eace03d..c920035 100644
+index a2a2e95..5519128 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3857,6 +3857,26 @@
+@@ -3870,6 +3870,26 @@
            }),
          isPlatform(PLATFORM.WINDOWS) && this.loadMenu(),
          this.appService.loadPage(this.deepLink.getPathFromArgv(process.argv)));

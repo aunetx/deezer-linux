@@ -1,4 +1,4 @@
-From e2b1e17483c07ea9d663991f8bedfb1daa69eeed Mon Sep 17 00:00:00 2001
+From bd98ecb47f664d36334cfff19a5ea4dce23cb5ca Mon Sep 17 00:00:00 2001
 From: josselinonduty <contact@josselinonduty.fr>
 Date: Sun, 15 Nov 2026 18:53:24 +0100
 Subject: [PATCH] fix: name the desktop id after the snap desktop file
@@ -8,10 +8,10 @@ Subject: [PATCH] fix: name the desktop id after the snap desktop file
  1 file changed, 9 insertions(+)
 
 diff --git a/build/main.js b/build/main.js
-index acf6c2a..8e678f6 100644
+index 64c470f..d625091 100644
 --- a/build/main.js
 +++ b/build/main.js
-@@ -3537,6 +3537,15 @@
+@@ -3540,6 +3540,15 @@
            "disable-notifications"
          );
        }
